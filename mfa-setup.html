@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Setup MFA - Secure Login System</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://www.google.com/recaptcha/api.js?render=6LeGp3IrAAAAAIibNNCnluHQiOP1Qh_wkXX2xSr9"></script>
+</head>
+<body>
+  <main class="simple-shell">
+    <section class="simple-card">
+      <div class="simple-header">
+        <span class="section-badge">Enable MFA</span>
+        <h1>Set up two-factor authentication</h1>
+        <p class="info-text">A 6-digit OTP has been sent to your email. Enter it below to enable MFA.</p>
+      </div>
+      <form id="mfaSetupForm" method="POST" action="mfa-setup.php" class="stack-form">
+        <div class="form-group code-input">
+          <label for="code">6-digit OTP</label>
+          <input type="text" name="code" id="code" placeholder="000000" required maxlength="6" pattern="[0-9]{6}" />
+        </div>
+        <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" />
+        <button type="submit" id="submitBtn" class="btn-primary">
+          <span class="btn-text">Verify & Enable MFA</span>
+          <span class="loading" style="display:none;"></span>
+        </button>
+      </form>
+      <div id="message" class="message" style="display:none;"></div>
+      <div class="auth-footer"><a href="dashboard.php">Back to dashboard</a></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+<div id="toast" class="toast"></div>
+</html>

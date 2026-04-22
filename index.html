@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - Secure Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://www.google.com/recaptcha/api.js?render=6LeGp3IrAAAAAIibNNCnluHQiOP1Qh_wkXX2xSr9"></script>
+</head>
+<body>
+
+<button id="themeToggle" class="theme-toggle">🌙</button>
+
+<main class="page-shell center-only">
+  <section class="auth-card">
+    <div class="card-header">
+      <h1>Login</h1>
+      <p>Enter your details to access your account</p>
+    </div>
+
+    <form id="loginForm" class="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter password"
+            required
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            data-toggle-password="password"
+          >
+            Show
+          </button>
+        </div>
+      </div>
+
+      <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" />
+
+      <button type="submit" class="btn-primary" id="loginBtn">
+        <span class="btn-text">Sign In</span>
+        <span class="loader" style="display:none;"></span>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <a href="forgot-password.html">Forgot password?</a>
+      <span>|</span>
+      <a href="register.html">Create account</a>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+<script>
+window.addEventListener('load', function () {
+  const loginForm = document.getElementById('loginForm');
+  const tokenInput = document.getElementById('g-recaptcha-response');
+  const loginBtn = document.getElementById('loginBtn');
+
+  loginForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    if (typeof grecaptcha === 'undefined') {
+      showToast('reCAPTCHA did not load. Disable adblock and refresh.', 'error');
+      return;
+    }
+
+    try {
+      setLoading(loginBtn, true);
+
+      const token = await grecaptcha.execute(
+        '6LeGp3IrAAAAAIibNNCnluHQiOP1Qh_wkXX2xSr9',
+        { action: 'login' }
+      );
+
+      if (!token) {
+        setLoading(loginBtn, false);
+        showToast('Failed to generate reCAPTCHA token.', 'error');
+        return;
+      }
+
+      tokenInput.value = token;
+
+      const formData = new FormData(loginForm);
+
+      const response = await fetch('login.php', {
+        method: 'POST',
+        body: formData
+      });
+
+      const raw = await response.text();
+      console.log('LOGIN RAW RESPONSE:', raw);
+
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (err) {
+        setLoading(loginBtn, false);
+        showToast('Server returned invalid response. Check console.', 'error');
+        return;
+      }
+
+      if (data.success) {
+        showToast(data.message || 'Login successful', 'success');
+        setTimeout(() => {
+          window.location.href = data.redirect || 'dashboard.php';
+        }, 700);
+      } else {
+        setLoading(loginBtn, false);
+        showToast(data.message || 'Login failed.', 'error');
+      }
+    } catch (error) {
+      console.error(error);
+      setLoading(loginBtn, false);
+      showToast('Something went wrong. Please try again.', 'error');
+    }
+  });
+});
+</script>
+
+</body>
+</html>

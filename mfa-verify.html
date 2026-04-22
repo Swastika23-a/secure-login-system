@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MFA Verification - Secure Login System</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://www.google.com/recaptcha/api.js?render=6LeGp3IrAAAAAIibNNCnluHQiOP1Qh_wkXX2xSr9"></script>
+</head>
+<body>
+  <main class="simple-shell">
+    <section class="simple-card">
+      <div class="simple-header">
+        <span class="section-badge">Second verification</span>
+        <h1>Two-factor authentication</h1>
+        <p class="info-text">Enter the 6-digit code sent for MFA verification.</p>
+      </div>
+
+      <form id="mfaVerifyForm" method="POST" action="mfa-verify.php" class="stack-form">
+        <div class="form-group code-input">
+          <label for="code">Security code</label>
+          <input type="text" name="code" id="code" placeholder="000000" required maxlength="6" pattern="[0-9]{6}" autocomplete="off" />
+        </div>
+        <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" />
+        <button type="submit" id="submitBtn" class="btn-primary">
+          <span class="btn-text">Verify</span>
+          <span class="loading" style="display:none;"></span>
+        </button>
+      </form>
+
+      <div id="message" class="message" style="display:none;"></div>
+      <div class="auth-footer"><a href="logout.php">Cancel and logout</a></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('code').focus();
+    document.getElementById('mfaVerifyForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const code = document.getElementById('code').value.trim();
+      if (!/^\d{6}$/.test(code)) {
+        showMessageBox('Please enter a valid 6-digit code.', 'error');
+        return;
+      }
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.querySelector('.btn-text').style.display = 'none';
+      submitBtn.querySelector('.loading').style.display = 'inline-block';
+      submitBtn.disabled = true;
+
+      grecaptcha.ready(function () {
+        grecaptcha.execute('6LeGp3IrAAAAAIibNNCnluHQiOP1Qh_wkXX2xSr9', { action: 'mfa_verify' }).then(function (token) {
+          document.getElementById('g-recaptcha-response').value = token;
+          fetch('mfa-verify.php', {
+            method: 'POST',
+            body: new FormData(document.getElementById('mfaVerifyForm'))
+          })
+          .then(response => response.text())
+          .then(data => {
+            if (data.includes('success')) {
+              showMessageBox('Verification successful. Redirecting...', 'success');
+              setTimeout(() => { window.location.href = 'dashboard.php'; }, 900);
+            } else {
+              showMessageBox(data, 'error');
+              document.getElementById('code').value = '';
+              document.getElementById('code').focus();
+            }
+          })
+          .catch(() => showMessageBox('An error occurred. Please try again.', 'error'))
+          .finally(() => {
+            submitBtn.querySelector('.btn-text').style.display = 'inline';
+            submitBtn.querySelector('.loading').style.display = 'none';
+            submitBtn.disabled = false;
+          });
+        });
+      });
+    });
+  </script>
+</body>
+<div id="toast" class="toast"></div>
+</html>

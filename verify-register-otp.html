@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify Registration OTP</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://www.google.com/recaptcha/api.js?render=6LeGp3IrAAAAAIibNNCnluHQiOP1Qh_wkXX2xSr9"></script>
+</head>
+<body>
+  <main class="simple-shell">
+    <section class="simple-card">
+      <div class="simple-header">
+        <span class="section-badge">Email verification</span>
+        <h1>Verify your email</h1>
+        <p class="info-text">A 6-digit OTP has been sent to your email. Enter it below to finish registration.</p>
+      </div>
+
+      <form id="otpForm" method="POST" action="verify-register-otp.php" class="stack-form">
+        <div class="form-group code-input">
+          <label for="otp">6-digit OTP</label>
+          <input
+            type="text"
+            name="otp"
+            id="otp"
+            placeholder="000000"
+            required
+            maxlength="6"
+            pattern="[0-9]{6}"
+          />
+        </div>
+
+        <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" />
+
+        <button type="submit" id="submitBtn" class="btn-primary">
+          <span class="btn-text">Verify OTP</span>
+          <span class="loading" style="display:none;"></span>
+        </button>
+      </form>
+
+      <div id="message" class="message" style="display:none;"></div>
+      <div class="auth-footer">
+        <a href="register.html">Back to register</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const otpForm = document.getElementById('otpForm');
+    const otpInput = document.getElementById('otp');
+    const recaptchaInput = document.getElementById('g-recaptcha-response');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const loading = submitBtn.querySelector('.loading');
+    const messageBox = document.getElementById('message');
+
+    otpInput.focus();
+
+    function showInlineMessage(text, type = 'error') {
+      messageBox.style.display = 'block';
+      messageBox.textContent = text;
+      messageBox.className = 'message ' + type;
+    }
+
+    function setLoading(isLoading) {
+      btnText.style.display = isLoading ? 'none' : 'inline';
+      loading.style.display = isLoading ? 'inline-block' : 'none';
+      submitBtn.disabled = isLoading;
+    }
+
+    otpForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const otp = otpInput.value.trim();
+
+      if (!/^\d{6}$/.test(otp)) {
+        showInlineMessage('Please enter a valid 6-digit OTP.', 'error');
+        return;
+      }
+
+      setLoading(true);
+      messageBox.style.display = 'none';
+
+      try {
+        const token = await grecaptcha.execute(
+          '6LeGp3IrAAAAAIibNNCnluHQiOP1Qh_wkXX2xSr9',
+          { action: 'verify_register_otp' }
+        );
+
+        recaptchaInput.value = token;
+
+        const formData = new FormData(otpForm);
+
+        const response = await fetch('verify-register-otp.php', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          showInlineMessage(data.message, 'success');
+          window.location.href = data.redirect || 'index.html?msg=registered';
+        } else {
+          showInlineMessage(data.message, 'error');
+        }
+      } catch (error) {
+        console.error(error);
+        showInlineMessage('Something went wrong. Please try again.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+  <div id="toast" class="toast"></div>
+</body>
+</html>

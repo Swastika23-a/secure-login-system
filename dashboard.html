@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Secure Login System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dashboard-container">
+    <div class="welcome-section">
+      <h1>Welcome, <span id="username">User</span>!</h1>
+      <p>This is your secure dashboard. Here you can manage your account, view recent activity, and more.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Last Login</h3>
+        <p>2025-06-27 08:00</p>
+      </div>
+      <div class="stat-card">
+        <h3>MFA Status</h3>
+        <p><span class="mfa-status mfa-enabled">Enabled</span></p>
+      </div>
+      <div class="stat-card">
+        <h3>Recent Activity</h3>
+        <p>2 logins, 1 password reset</p>
+      </div>
+    </div>
+    <div class="action-buttons">
+      <a href="profile.html" class="btn btn-primary">Profile</a>
+      <a href="settings.html" class="btn btn-primary">Settings</a>
+      <a href="logout.php" class="btn btn-danger">Logout</a>
+    </div>
+  </div>
+  <script>
+    // Optionally, you can set the username dynamically if you convert this to PHP
+    // document.getElementById('username').textContent = 'YourName';
+  </script>
+</body>
+</html> 
